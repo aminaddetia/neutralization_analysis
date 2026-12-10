@@ -332,6 +332,8 @@ for row in metadata.itertuples():
             xmax = np.max(x)
             entry_column = temp_df['Normalized_Entry']
             y = entry_column.to_numpy()
+            print(sample_id)
+
 
         param, param_cov = curve_fit(hill_fit, x, y, p0 = [p0_dilution, 1],  maxfev=10000)
 
@@ -340,18 +342,26 @@ for row in metadata.itertuples():
             warning = 'IC50 below LOD'
         elif ic50 > xmax:
             warning = 'IC50 above LOD'
+        elif math.isnan(ic50):
+            warning = 'Unable to fit curve'
         else:
             warning = ''
 
         ic50_list.append(ic50)
         hill_slope_list.append(param[1])
 
-        y_pred = hill_fit(x, *param)
-        r_squared = r2_score(y, y_pred)
-        mse = np.mean((y-y_pred)**2)
-        rmse = np.sqrt(mse)
-        r_squared_list.append(r_squared)
-        rmse_list.append(rmse)
+        if math.isnan(ic50):
+            r_squared = 0
+            rmse = 0
+            r_squared_list.append(r_squared)
+            rmse_list.append(rmse)
+        else:
+            y_pred = hill_fit(x, *param)
+            r_squared = r2_score(y, y_pred)
+            mse = np.mean((y-y_pred)**2)
+            rmse = np.sqrt(mse)
+            r_squared_list.append(r_squared)
+            rmse_list.append(rmse)
         warning_list.append(warning)
 
 ic50_df = metadata.filter(['Sample_ID', 'Bleed_or_Dose', 'Experimental_Manipulation', 'Virus', 'Group', 'Sample_Type'])
