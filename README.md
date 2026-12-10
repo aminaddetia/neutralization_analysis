@@ -4,7 +4,7 @@ This program takes Excel workbooks generated from the 96-well neutralization pro
 
 ## System requirements
 
-- **Operating system:** macOS 14.4** (developed and tested). The demo was also run successfully on Linux (Ubuntu 24.04, x86_64). Windows has not been tested.
+- **Operating system:** macOS 14.4 (developed and tested). The demo was also run successfully on Linux (Ubuntu 24.04, x86_64). Windows has not been tested.
 - **Python:** 3.12 (tested on 3.12.3)
 - **Python packages** (exact versions in `requirements.txt`):
   - numpy 1.26.4
