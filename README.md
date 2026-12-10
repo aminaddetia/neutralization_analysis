@@ -20,7 +20,7 @@ This program takes Excel workbooks generated from the 96-well neutralization pro
 
 ## Installation guide
 
-Typical install time: **about 20 seconds** for the Python packages (measured 19-23 s on a fresh virtual environment with a broadband connection; **[FILL IN: your measured time on your Mac]**).
+Typical install time: **about 20 seconds** for the Python packages.
 
 ```bash
 git clone https://github.com/aminaddetia/neutralization_analysis
@@ -41,7 +41,7 @@ python ~/neutralization_analysis/bin/neutralization_analysis.py \
   -e example_Data.xlsx -m example_metadata.csv -l example_plate_layout.csv -o setup_test
 ```
 
-**Expected run time:** about 6-8 seconds (measured 6.2-7.7 s on a single CPU core; **[FILL IN: your Mac]**).
+**Expected run time:** about 6-8 seconds.
 
 **Expected output:** a new folder `setup_test/` containing four files:
 
