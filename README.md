@@ -1,4 +1,4 @@
-## Neutralization Analysis
+# Neutralization Analysis
 
 This program takes Excel workbooks generated from the 96-well neutralization protocol on the BioTek Neo2 plate reader and normalizes, fits, and plots the data. By default, all technical replicates are kept as individual data points and the data are fit using the Hill equation for a normalized response using non-linear least squares curve fitting. The program generates a single PDF file with a plot for each of the samples along with a CSV file containing IC50 values, the Hill slope, R-squared, and RMSE values and a CSV file with the normalized entry values. 
 
