@@ -5,63 +5,22 @@ This program takes Excel workbooks generated from the 96-well neutralization pro
 ## System requirements
 
 - **Operating system:** macOS 14.4 (developed and tested). The demo was also run successfully on Linux (Ubuntu 24.04, x86_64). Windows has not been tested.
-- **Python:** 3.12 (tested on 3.12.3)
+- **Python:** 3.7.7 (tested on 3.7.7)
 - **Python packages** (exact versions in `requirements.txt`):
-  - numpy 1.26.4
-  - pandas 2.2.3
-  - openpyxl 3.1.5
-  - scipy 1.13.1
-  - scikit-learn 1.5.2
-  - matplotlib 3.9.2
+  - Pandas 1.3.5
+  - Numpy 1.17.4
+  - Openpyxl 3.1.3
+  - Scipy 1.6.2
+  - Scikit-learn 1.0.2
+  - Matplotlib 3.2.2
 - **Hardware:** no non-standard hardware required.
 - **Plate reader input:** Excel workbooks exported from a BioTek Neo2 (96-well format).
 
 > **Important:** use the pinned versions. The script uses `DataFrame.applymap`, which was removed in pandas 3.0, so an unpinned install of current pandas will crash.
 
-## Installation guide
+## Initial Set-up
 
 Typical install time: **about 20 seconds** for the Python packages.
-
-```bash
-git clone https://github.com/aminaddetia/neutralization_analysis
-cd neutralization_analysis
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Then make the script runnable (see "Initial Set-up" step 4), or call it directly with `python bin/neutralization_analysis.py ...`.
-
-## Demo
-
-```bash
-mkdir ~/neutralization_demo && cd ~/neutralization_demo
-cp ~/neutralization_analysis/example/example_* .
-python ~/neutralization_analysis/bin/neutralization_analysis.py \
-  -e example_Data.xlsx -m example_metadata.csv -l example_plate_layout.csv -o setup_test
-```
-
-**Expected run time:** about 6-8 seconds.
-
-**Expected output:** a new folder `setup_test/` containing four files:
-
-- `setup_test_ic50_results.csv` (24 samples)
-- `setup_test_normalized_values.csv`
-- `setup_test_tidy_data.csv`
-- `setup_test_individual_plots.pdf`
-
-These should match `example/example_results/`. The normalized values and tidy data are identical; IC50 values agree to within about 1e-4 (tiny floating-point differences between library versions). For example, the first rows of the IC50 file:
-
-| Sample_ID | IC50 | Hill_Slope | r_squared | rmse |
-|-----------|------|-----------|-----------|------|
-| AGM1 | 304.8 | 1.01 | 0.853 | 17.14 |
-| AGM2 | 292.5 | 0.94 | 0.913 | 11.72 |
-| AGM3 | 183.1 | 1.04 | 0.871 | 14.89 |
-| AGM4 | 429.6 | 1.05 | 0.900 | 13.52 |
-
-Pandas FutureWarning/UserWarning messages printed to the terminal can be ignored.
-
-## Initial Set-up
 
 1. If you do not have Python 3 installed on your computer, install Python 3 using Homebrew.
 ```bash
@@ -164,3 +123,32 @@ All results are output into the newly created directory in the experiment folder
 3. **_individual_plots.pdf:** this is a single PDF containing an individual plot for each of the samples analyzed.
 
 4. **_tidy_data.csv:** this file is for subsequent plotting programs.
+
+## Demo
+
+```bash
+mkdir ~/neutralization_demo && cd ~/neutralization_demo
+cp ~/neutralization_analysis/example/example_* .
+python ~/neutralization_analysis/bin/neutralization_analysis.py \
+  -e example_Data.xlsx -m example_metadata.csv -l example_plate_layout.csv -o setup_test
+```
+
+**Expected run time:** about 6-8 seconds.
+
+**Expected output:** a new folder `setup_test/` containing four files:
+
+- `setup_test_ic50_results.csv` (24 samples)
+- `setup_test_normalized_values.csv`
+- `setup_test_tidy_data.csv`
+- `setup_test_individual_plots.pdf`
+
+These should match `example/example_results/`. The normalized values and tidy data are identical; IC50 values agree to within about 1e-4 (tiny floating-point differences between library versions). For example, the first rows of the IC50 file:
+
+| Sample_ID | IC50 | Hill_Slope | r_squared | rmse |
+|-----------|------|-----------|-----------|------|
+| AGM1 | 304.8 | 1.01 | 0.853 | 17.14 |
+| AGM2 | 292.5 | 0.94 | 0.913 | 11.72 |
+| AGM3 | 183.1 | 1.04 | 0.871 | 14.89 |
+| AGM4 | 429.6 | 1.05 | 0.900 | 13.52 |
+
+Pandas FutureWarning/UserWarning messages printed to the terminal can be ignored.
