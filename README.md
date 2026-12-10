@@ -1,6 +1,65 @@
-# Neutralization Analysis
+## Neutralization Analysis
 
 This program takes Excel workbooks generated from the 96-well neutralization protocol on the BioTek Neo2 plate reader and normalizes, fits, and plots the data. By default, all technical replicates are kept as individual data points and the data are fit using the Hill equation for a normalized response using non-linear least squares curve fitting. The program generates a single PDF file with a plot for each of the samples along with a CSV file containing IC50 values, the Hill slope, R-squared, and RMSE values and a CSV file with the normalized entry values. 
+
+## System requirements
+
+- **Operating system:** macOS 14.4** (developed and tested). The demo was also run successfully on Linux (Ubuntu 24.04, x86_64). Windows has not been tested.
+- **Python:** 3.12 (tested on 3.12.3)
+- **Python packages** (exact versions in `requirements.txt`):
+  - numpy 1.26.4
+  - pandas 2.2.3
+  - openpyxl 3.1.5
+  - scipy 1.13.1
+  - scikit-learn 1.5.2
+  - matplotlib 3.9.2
+- **Hardware:** no non-standard hardware required.
+- **Plate reader input:** Excel workbooks exported from a BioTek Neo2 (96-well format).
+
+> **Important:** use the pinned versions. The script uses `DataFrame.applymap`, which was removed in pandas 3.0, so an unpinned install of current pandas will crash.
+
+## Installation guide
+
+Typical install time: **about 20 seconds** for the Python packages (measured 19-23 s on a fresh virtual environment with a broadband connection; **[FILL IN: your measured time on your Mac]**).
+
+```bash
+git clone https://github.com/aminaddetia/neutralization_analysis
+cd neutralization_analysis
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Then make the script runnable (see "Initial Set-up" step 4), or call it directly with `python bin/neutralization_analysis.py ...`.
+
+## Demo
+
+```bash
+mkdir ~/neutralization_demo && cd ~/neutralization_demo
+cp ~/neutralization_analysis/example/example_* .
+python ~/neutralization_analysis/bin/neutralization_analysis.py \
+  -e example_Data.xlsx -m example_metadata.csv -l example_plate_layout.csv -o setup_test
+```
+
+**Expected run time:** about 6-8 seconds (measured 6.2-7.7 s on a single CPU core; **[FILL IN: your Mac]**).
+
+**Expected output:** a new folder `setup_test/` containing four files:
+
+- `setup_test_ic50_results.csv` (24 samples)
+- `setup_test_normalized_values.csv`
+- `setup_test_tidy_data.csv`
+- `setup_test_individual_plots.pdf`
+
+These should match `example/example_results/`. The normalized values and tidy data are identical; IC50 values agree to within about 1e-4 (tiny floating-point differences between library versions). For example, the first rows of the IC50 file:
+
+| Sample_ID | IC50 | Hill_Slope | r_squared | rmse |
+|-----------|------|-----------|-----------|------|
+| AGM1 | 304.8 | 1.01 | 0.853 | 17.14 |
+| AGM2 | 292.5 | 0.94 | 0.913 | 11.72 |
+| AGM3 | 183.1 | 1.04 | 0.871 | 14.89 |
+| AGM4 | 429.6 | 1.05 | 0.900 | 13.52 |
+
+Pandas FutureWarning/UserWarning messages printed to the terminal can be ignored.
 
 ## Initial Set-up
 
@@ -31,7 +90,7 @@ cd ~/Documents/neutralization_example
 cp ~/neutralization_analysis/example/* .
 neutralization_analysis.py -e example_Data.xlsx -m example_metadata.csv -l example_plate_layout.csv -o setup_test
 ```
-Check if a new directory titled 'setup_test' was created inside of the neutralization_example directory and contains four ouput files: setup_test_ic50_results.csv, setup_test_tidy_data.csv, setup_test_individual_plots.pdf, setup_test_normalized_values.csv. Any FutureWarnings appearing in Terminal can be ignored. If so, you ready to run the program with your data. 
+Check if a new directory titled 'setup_test' was created inside of the neutralization_example directory and contains four output files: setup_test_ic50_results.csv, setup_test_tidy_data.csv, setup_test_individual_plots.pdf, setup_test_normalized_values.csv. Any FutureWarnings appearing in Terminal can be ignored. If so, you ready to run the program with your data. 
 
 ## Running neutralization_analysis.py
 
@@ -51,16 +110,16 @@ Follow the standards below when setting up your neutralization experiment:
 
 1. **Results excel file:** No changes should be necessary for the results file if it was directly output from the plate reader.
 
-2. **Metada csv file:**
+2. **Metadata csv file:**
   - Each sample in the metadata file have a unique name when the values for the "Sample_ID", "Bleed_or_Dose", "Experimental_Manipulation", and "Virus" columns are combined.
   - Values are required for "Sample_ID", "Sample_Type", "Starting_Dilution_or_Concentration", "Dilution_Factor", and "Number_of_Dilutions" columns. The other columns are optional, but can be useful for sorting data or grouping plots.
   - Samples must be in the same order as they are on the plate(s). If columns/rows were skipped in any plate besides the final plate, an entry with a "Sample_ID" of "skip" must be included in the metadata file. For example, if samples 1-4 were supposed to be on plate 1, but due to a set-up error, sample 4 was moved to the next plate, you must create an entry named "skip" between samples 3 and 4. If the final plate has empty columns/rows, this can be ignored and no additional entries need to be created.
-  - The options for "Sample_Type" are either "sera" or "antibody". Use "sera" if you are plotting reciprocal dilution on the x-axis and "antibody" if you are plotting concentration on the a-axis.
+  - The options for "Sample_Type" are either "sera" or "antibody". Use "sera" if you are plotting reciprocal dilution on the x-axis and "antibody" if you are plotting concentration on the x-axis.
   - The "Dilution_Factor" should be a positive integer. For example, if you do a 1:3 serial dilution, put 3 in this column not 1/3.
 
 3. **Plate Layout csv file:**
 - To indicate which wells reflect 0% entry (cells only or mock infected), use "cells_only". To indicate which wells reflect 100% entry (virus + cells), use "virus_only". To indicate unused wells across all plates, use "blank".
-- To indicate where the samples are on the plate, use sample1, sample2, sample3, etc. To indicate the dilutions, add _1, _2, _3, etc., to the end of each sample#, so what you are filling in on the plate layout is sample1_1, sample1_2, sample2_1, sample2_2, etc.  If technical replicates are conducted, there will mutliple wells with the same name (eg. if two technical replicates, two wells will have the name sample1_1).
+- To indicate where the samples are on the plate, use sample1, sample2, sample3, etc. To indicate the dilutions, add _1, _2, _3, etc., to the end of each sample#, so what you are filling in on the plate layout is sample1_1, sample1_2, sample2_1, sample2_2, etc.  If technical replicates are conducted, there will multiple wells with the same name (eg. if two technical replicates, two wells will have the name sample1_1).
 
 Example results, metadata, and plate layout files are included in the "example" directory for reference. Empty metadata and plate layout files are included in the "input_files" directory.
 
@@ -84,7 +143,7 @@ neutralization_analysis.py -e <name-of-results-excel-file> -m <name-of-metadata-
 
 ### Advanced options
 
-To run neutralization_analysis.py without producing plots, use the --no-plots or -np flag:
+To run neutralization_analysis.py without producing plots, use the --no-plot or -np flag:
 ```bash
 neutralization_analysis.py -e <name-of-results-excel-file> -m <name-of-metadata-csv-file> -l <name-of-plate-layout> -o <name-for-output-directory-and-files> -np
 ```
@@ -102,17 +161,6 @@ All results are output into the newly created directory in the experiment folder
 
 2. **_ic50_results.csv:** this file contains the IC50 and Hill slope values calculated for each sample. It additionally contains metrics about how well the curve fit: R-squared (ideally 1) and RMSE (ideally 0). There is an additional warning column that indicates if the calculated IC50 is outside the limit of detection (either IC50 > highest dilution or IC50 < lowest dilution).
 
-3. **_individual_plots.csv:** this is a single PDF containing an individual plot for each of the samples analyzed.
+3. **_individual_plots.pdf:** this is a single PDF containing an individual plot for each of the samples analyzed.
 
 4. **_tidy_data.csv:** this file is for subsequent plotting programs.
-
-## Additional Information
-
-This workflow was set up using the following software versions:
-- Python 3.7.7
-- Pandas 1.3.5
-- Numpy 1.17.4
-- Openpyxl 3.1.3
-- Scipy 1.6.2
-- Scikit-learn 1.0.2
-- Matplotlib 3.2.2
