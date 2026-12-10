@@ -6,7 +6,7 @@ This program takes Excel workbooks generated from the 96-well neutralization pro
 
 - **Operating system:** macOS 14.4 (developed and tested). The demo was also run successfully on Linux (Ubuntu 24.04, x86_64). Windows has not been tested.
 - **Python:** 3.7.7 (tested on 3.7.7)
-- **Python packages** (exact versions in `requirements.txt`):
+- **Python packages**:
   - Pandas 1.3.5
   - Numpy 1.17.4
   - Openpyxl 3.1.3
